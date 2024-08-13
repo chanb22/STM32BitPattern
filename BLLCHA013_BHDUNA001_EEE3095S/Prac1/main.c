@@ -21,8 +21,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "stm32f0xx.h"
 #include <stdint.h>
+#include "stm32f0xx.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -43,11 +43,9 @@
 TIM_HandleTypeDef htim16;
 
 /* USER CODE BEGIN PV */
-// Define input variables
-//const uint16_t ledPattern1 = 0b0000000011101001; // pattern 1
-//uint16_t ledPattern = ledPattern1;               // init pattern
-const uint8_t ledPattern1 = 0b11101001; // pattern 1
-uint8_t ledPattern = ledPattern1;               // init pattern
+// TODO: Define input variables
+const uint8_t init_bit_pattern = 0b11101001;
+uint8_t bit_pattern = 0b11101001;
 
 /* USER CODE END PV */
 
@@ -70,79 +68,82 @@ void TIM16_IRQHandler(void);
  */
 int main(void) {
 
-    /* USER CODE BEGIN 1 */
-    /* USER CODE END 1 */
+	/* USER CODE BEGIN 1 */
+	/* USER CODE END 1 */
 
-    /* MCU Configuration--------------------------------------------------------*/
+	/* MCU Configuration--------------------------------------------------------*/
 
-    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-    HAL_Init();
+	/* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+	HAL_Init();
 
-    /* USER CODE BEGIN Init */
-    /* USER CODE END Init */
+	/* USER CODE BEGIN Init */
+	/* USER CODE END Init */
 
-    /* Configure the system clock */
-    SystemClock_Config();
+	/* Configure the system clock */
+	SystemClock_Config();
 
-    /* USER CODE BEGIN SysInit */
-    /* USER CODE END SysInit */
+	/* USER CODE BEGIN SysInit */
+	/* USER CODE END SysInit */
 
-    /* Initialize all configured peripherals */
-    MX_GPIO_Init();
-    MX_TIM16_Init();
-    /* USER CODE BEGIN 2 */
+	/* Initialize all configured peripherals */
+	MX_GPIO_Init();
+	MX_TIM16_Init();
+	/* USER CODE BEGIN 2 */
 
-    // Start timer TIM16
-    if (HAL_TIM_Base_Start_IT(&htim16) != HAL_OK) {
-        Error_Handler();
-    }
+	// TODO: Start timer TIM16
+	if(HAL_TIM_Base_Start_IT(&htim16) != HAL_OK){
+		Error_Handler();
+	}
 
-    /* USER CODE END 2 */
 
-    /* Infinite loop */
-    /* USER CODE BEGIN WHILE */
-    while (1) {
-        /* USER CODE END WHILE */
+	/* USER CODE END 2 */
 
-        /* USER CODE BEGIN 3 */
+	/* Infinite loop */
+	/* USER CODE BEGIN WHILE */
+	while (1) {
+		/* USER CODE END WHILE */
 
-        // Check pushbuttons to change timer delay
-        if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == 0) { //SW0 pressed
-            htim16.Init.Period = 500-1; // 0.5s delay
-            uint16_t ledPatternTemp = ledPattern; // backup current LED pattern since timer change clobbers it
-            // reinit timer with new init period value
-            if (HAL_TIM_Base_Init(&htim16) != HAL_OK)
-            {
-                Error_Handler();
-            }
-            ledPattern = ledPatternTemp; // restore clobbered LED pattern
-        }
-        else if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_1) == 0) { //SW1 pressed
-            htim16.Init.Period = 2000-1; // 2s delay
-            uint16_t ledPatternTemp = ledPattern; // backup current LED pattern since timer change clobbers it
-            // reinit timer with new init period value
-            if (HAL_TIM_Base_Init(&htim16) != HAL_OK)
-            {
-                Error_Handler();
-            }
-            ledPattern = ledPatternTemp; // restore clobbered LED pattern
-        }
-        else if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_2) == 0) { //SW2 pressed
-            htim16.Init.Period = 1000-1; // 1s delay
-            uint16_t ledPatternTemp = ledPattern; // backup current LED pattern since timer change clobbers it
-            // reinit timer with new init period value
-            if (HAL_TIM_Base_Init(&htim16) != HAL_OK)
-            {
-                Error_Handler();
-            }
-            ledPattern = ledPatternTemp; // restore clobbered LED pattern
-        }
-        else if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_3) == 0) { //SW3 pressed
-            ledPattern = ledPattern1; // reset LED pattern
-        }
+		/* USER CODE BEGIN 3 */
 
-    }
-    /* USER CODE END 3 */
+		// TODO: Check pushbuttons to change timer delay
+		// NOTE: Pushbuttons are nominally open
+		if (!HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0)) {
+			// PA0 pressed - set delay to 0.5s
+			// Stop timer TIM16
+			HAL_TIM_Base_Stop_IT(&htim16);
+			// Set timer TIM16 ARR to 0.5s
+			__HAL_TIM_SET_AUTORELOAD(&htim16, 500-1);
+			// Reset timer TIM16
+			__HAL_TIM_SET_COUNTER(&htim16, 0);
+			// Start timer TIM16
+			HAL_TIM_Base_Start_IT(&htim16);
+		} else if (!HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_1)) {
+			// PA1 pressed - set delay to 2.0s
+			// Stop timer TIM16
+			HAL_TIM_Base_Stop_IT(&htim16);
+			// Set timer TIM16 ARR to 2.0s
+			__HAL_TIM_SET_AUTORELOAD(&htim16, 2000-1);
+			// Reset timer TIM16
+			__HAL_TIM_SET_COUNTER(&htim16, 0);
+			// Start timer TIM16
+			HAL_TIM_Base_Start_IT(&htim16);
+		} else if (!HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_2)) {
+			// PA2 pressed - set delay to 1.0s
+			// Stop timer TIM16
+			HAL_TIM_Base_Stop_IT(&htim16);
+			// Set timer TIM16 ARR to 1.0s
+			__HAL_TIM_SET_AUTORELOAD(&htim16, 1000-1);
+			// Reset timer TIM16
+			__HAL_TIM_SET_COUNTER(&htim16, 0);
+			// Start timer TIM16
+			HAL_TIM_Base_Start_IT(&htim16);
+		} else if (!HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_3)) {
+			// PA3 pressed - reset sequence to pattern 1
+			bit_pattern = init_bit_pattern;
+		}
+
+	}
+	/* USER CODE END 3 */
 }
 
 /**
@@ -150,28 +151,30 @@ int main(void) {
  * @retval None
  */
 void SystemClock_Config(void) {
-    LL_FLASH_SetLatency(LL_FLASH_LATENCY_0);
-    while (LL_FLASH_GetLatency() != LL_FLASH_LATENCY_0) {
-    }
-    LL_RCC_HSI_Enable();
+	LL_FLASH_SetLatency(LL_FLASH_LATENCY_0);
+	while (LL_FLASH_GetLatency() != LL_FLASH_LATENCY_0) {
+	}
+	LL_RCC_HSI_Enable();
 
-    /* Wait till HSI is ready */
-    while (LL_RCC_HSI_IsReady() != 1) {
-    }
-    LL_RCC_HSI_SetCalibTrimming(16);
-    LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
-    LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
-    LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_HSI);
+	/* Wait till HSI is ready */
+	while (LL_RCC_HSI_IsReady() != 1) {
 
-    /* Wait till System clock is ready */
-    while (LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_HSI) {
-    }
-    LL_SetSystemCoreClock(8000000);
+	}
+	LL_RCC_HSI_SetCalibTrimming(16);
+	LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
+	LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
+	LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_HSI);
 
-    /* Update the time base */
-    if (HAL_InitTick(TICK_INT_PRIORITY) != HAL_OK) {
-        Error_Handler();
-    }
+	/* Wait till System clock is ready */
+	while (LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_HSI) {
+
+	}
+	LL_SetSystemCoreClock(8000000);
+
+	/* Update the time base */
+	if (HAL_InitTick(TICK_INT_PRIORITY) != HAL_OK) {
+		Error_Handler();
+	}
 }
 
 /**
@@ -181,26 +184,27 @@ void SystemClock_Config(void) {
  */
 static void MX_TIM16_Init(void) {
 
-    /* USER CODE BEGIN TIM16_Init 0 */
+	/* USER CODE BEGIN TIM16_Init 0 */
 
-    /* USER CODE END TIM16_Init 0 */
+	/* USER CODE END TIM16_Init 0 */
 
-    /* USER CODE BEGIN TIM16_Init 1 */
+	/* USER CODE BEGIN TIM16_Init 1 */
 
-    /* USER CODE END TIM16_Init 1 */
-    htim16.Instance = TIM16;
-    htim16.Init.Prescaler = 8000 - 1;
-    htim16.Init.CounterMode = TIM_COUNTERMODE_UP;
-    htim16.Init.Period = 1000 - 1;
-    htim16.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-    htim16.Init.RepetitionCounter = 0;
-    htim16.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
-    if (HAL_TIM_Base_Init(&htim16) != HAL_OK) {
-        Error_Handler();
-    }
-    /* USER CODE BEGIN TIM16_Init 2 */
-    NVIC_EnableIRQ(TIM16_IRQn);
-    /* USER CODE END TIM16_Init 2 */
+	/* USER CODE END TIM16_Init 1 */
+	htim16.Instance = TIM16;
+	htim16.Init.Prescaler = 8000 - 1;
+	htim16.Init.CounterMode = TIM_COUNTERMODE_UP;
+	htim16.Init.Period = 1000 - 1;
+	htim16.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+	htim16.Init.RepetitionCounter = 0;
+	htim16.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+	if (HAL_TIM_Base_Init(&htim16) != HAL_OK) {
+		Error_Handler();
+	}
+	/* USER CODE BEGIN TIM16_Init 2 */
+	NVIC_EnableIRQ(TIM16_IRQn);
+	/* USER CODE END TIM16_Init 2 */
+
 }
 
 /**
@@ -209,157 +213,158 @@ static void MX_TIM16_Init(void) {
  * @retval None
  */
 static void MX_GPIO_Init(void) {
-    LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
-    /* USER CODE BEGIN MX_GPIO_Init_1 */
-    /* USER CODE END MX_GPIO_Init_1 */
+	LL_GPIO_InitTypeDef GPIO_InitStruct = { 0 };
+	/* USER CODE BEGIN MX_GPIO_Init_1 */
+	/* USER CODE END MX_GPIO_Init_1 */
 
-    /* GPIO Ports Clock Enable */
-    LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOF);
-    LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOA);
-    LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOB);
+	/* GPIO Ports Clock Enable */
+	LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOF);
+	LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOA);
+	LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOB);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED0_GPIO_Port, LED0_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED0_GPIO_Port, LED0_Pin);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED1_GPIO_Port, LED1_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED1_GPIO_Port, LED1_Pin);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED2_GPIO_Port, LED2_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED2_GPIO_Port, LED2_Pin);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED3_GPIO_Port, LED3_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED3_GPIO_Port, LED3_Pin);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED4_GPIO_Port, LED4_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED4_GPIO_Port, LED4_Pin);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED5_GPIO_Port, LED5_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED5_GPIO_Port, LED5_Pin);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED6_GPIO_Port, LED6_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED6_GPIO_Port, LED6_Pin);
 
-    /**/
-    LL_GPIO_ResetOutputPin(LED7_GPIO_Port, LED7_Pin);
+	/**/
+	LL_GPIO_ResetOutputPin(LED7_GPIO_Port, LED7_Pin);
 
-    /**/
-    GPIO_InitStruct.Pin = Button0_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
-    LL_GPIO_Init(Button0_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = Button0_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
+	LL_GPIO_Init(Button0_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = Button1_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
-    LL_GPIO_Init(Button1_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = Button1_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
+	LL_GPIO_Init(Button1_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = Button2_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
-    LL_GPIO_Init(Button2_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = Button2_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
+	LL_GPIO_Init(Button2_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = Button3_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
-    LL_GPIO_Init(Button3_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = Button3_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
+	LL_GPIO_Init(Button3_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED0_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED0_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED0_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED0_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED1_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED1_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED1_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED1_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED2_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED2_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED2_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED2_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED3_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED3_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED3_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED3_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED4_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED4_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED4_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED4_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED5_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED5_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED5_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED5_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED6_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED6_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED6_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED6_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LED7_Pin;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(LED7_GPIO_Port, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LED7_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(LED7_GPIO_Port, &GPIO_InitStruct);
 
-    /**/
-    GPIO_InitStruct.Pin = LL_GPIO_PIN_9;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+	/**/
+	GPIO_InitStruct.Pin = LL_GPIO_PIN_9;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-    /* USER CODE BEGIN MX_GPIO_Init_2 */
-    /* USER CODE END MX_GPIO_Init_2 */
+	/* USER CODE BEGIN MX_GPIO_Init_2 */
+	/* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
 
 // Timer rolled over
 void TIM16_IRQHandler(void) {
-    // Acknowledge interrupt
-    HAL_TIM_IRQHandler(&htim16);
+	// Acknowledge interrupt
+	HAL_TIM_IRQHandler(&htim16);
 
-    HAL_GPIO_WritePin(GPIOB, 0b0000000011111111, GPIO_PIN_RESET); // reset appropriate LED GPIO pins before writing new pattern
-    HAL_GPIO_WritePin(GPIOB, ledPattern, GPIO_PIN_SET); // write new state to appropriate GPIO pins
+	// TODO: Change LED pattern
+	// Reset LED pins to 0
+	HAL_GPIO_WritePin(GPIOB, (uint16_t) 0b11111111, GPIO_PIN_RESET);
+	// Set LED pins to bit pattern
+	HAL_GPIO_WritePin(GPIOB, (uint16_t) bit_pattern, GPIO_PIN_SET);
+	if((uint8_t)bit_pattern == 0){
+		// LED pattern has reached final stage
+		// Set pattern to initial stage to enable looping
+		bit_pattern = init_bit_pattern;
+	}else{
+		// Update LED pattern to next stage
+		bit_pattern <<= 1;
+	}
 
-    // Change LED pattern
-    // check if LED pattern has reached the final stage, revert to initial pattern if so
-    if (ledPattern == 0) {
-        ledPattern = ledPattern1; // revert to initial pattern
-    }
-    else {
-        ledPattern <<= 1; // shift current LED pattern left by 1
-    }
-
-    TIM16->SR &= ~TIM_SR_UIF; // reset update interrupt flag to re-arm timer
 }
 
 /* USER CODE END 4 */
@@ -369,26 +374,27 @@ void TIM16_IRQHandler(void) {
  * @retval None
  */
 void Error_Handler(void) {
-    /* USER CODE BEGIN Error_Handler_Debug */
-    /* User can add his own implementation to report the HAL error return state */
-    __disable_irq();
-    while (1) {
-    }
-    /* USER CODE END Error_Handler_Debug */
+	/* USER CODE BEGIN Error_Handler_Debug */
+	/* User can add his own implementation to report the HAL error return state */
+	__disable_irq();
+	while (1) {
+	}
+	/* USER CODE END Error_Handler_Debug */
 }
 
-#ifdef USE_FULL_ASSERT
+#ifdef  USE_FULL_ASSERT
 /**
- * @brief  Reports the name of the source file and the source line number
- *         where the assert_param error has occurred.
- * @param  file: pointer to the source file name
- * @param  line: assert_param error line source number
- * @retval None
- */
-void assert_failed(uint8_t* file, uint32_t line) {
-    /* USER CODE BEGIN 6 */
-    /* User can add his own implementation to report the file name and line number,
-       ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
-    /* USER CODE END 6 */
+  * @brief  Reports the name of the source file and the source line number
+  *         where the assert_param error has occurred.
+  * @param  file: pointer to the source file name
+  * @param  line: assert_param error line source number
+  * @retval None
+  */
+void assert_failed(uint8_t *file, uint32_t line)
+{
+  /* USER CODE BEGIN 6 */
+  /* User can add his own implementation to report the file name and line number,
+     ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+  /* USER CODE END 6 */
 }
 #endif /* USE_FULL_ASSERT */
